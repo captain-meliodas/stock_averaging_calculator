@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Stock Averaging Calculator</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-2: #162032;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.14);
+    --green: #34d399;
+    --green-bg: rgba(52, 211, 153, 0.14);
+    --red: #fb7185;
+    --red-bg: rgba(251, 113, 133, 0.14);
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 14px 14px 36px;
+    line-height: 1.4;
+  }
+  .container { max-width: 560px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .reset-btn {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .reset-btn:active { background: var(--border); color: var(--text); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  input[type="number"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    outline: none;
+  }
+  input[type="number"]:focus { border-color: var(--accent); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat {
+    background: var(--card-2);
+    border: 1px solid rgba(51, 65, 85, 0.7);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .stat-label { font-size: 0.7rem; color: var(--muted); }
+  .stat-val { font-size: 0.98rem; font-weight: 700; margin-top: 2px; }
+  .red { color: var(--red); }
+  .green { color: var(--green); }
+  .accent { color: var(--accent); }
+  .amber { color: var(--amber); }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 12px;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--accent); color: #0b1220; }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    margin: 6px 0 4px;
+    height: 6px;
+  }
+  .range-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    gap: 8px;
+  }
+  .toggle-left { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+  .toggle-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+  .charge-input { width: 72px !important; padding: 5px 8px !important; font-size: 0.82rem !important; text-align: right; }
+
+  .result-banner {
+    background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(52,211,153,0.10));
+    border: 1px solid rgba(56,189,248,0.45);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .result-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .result-big { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+  .result-sub { font-size: 0.78rem; color: var(--muted); }
+
+  .warn {
+    background: var(--red-bg);
+    border: 1px solid rgba(251,113,133,0.45);
+    color: #fecdd3;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.82rem;
+    margin-top: 10px;
+  }
+
+  .chart-wrap {
+    width: 100%;
+    background: var(--card-2);
+    border: 1px solid rgba(51,65,85,0.7);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  svg { width: 100%; height: auto; display: block; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+  th, td {
+    padding: 8px 6px;
+    text-align: right;
+    border-bottom: 1px solid rgba(51,65,85,0.6);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 700; font-size: 0.7rem; text-transform: uppercase; }
+  tr:last-child td { border-bottom: none; }
+  tr.highlight { background: var(--accent-bg); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Stock Averaging Calculator</h1>
+      <div class="sub">Break-even &amp; capital allocation planner</div>
+    </div>
+    <button class="reset-btn" id="resetBtn">Reset</button>
+  </header>
+
+  <!-- Current Position -->
+  <div class="card">
+    <div class="card-title">Current Position</div>
+    <div class="grid-3">
+      <div>
+        <label for="qty">Quantity</label>
+        <input type="number" id="qty" value="152" min="1" step="1" inputmode="numeric" />
+      </div>
+      <div>
+        <label for="buyPrice">Avg Price (&#8377;)</label>
+        <input type="number" id="buyPrice" value="654.15" min="0.01" step="0.05" inputmode="decimal" />
+      </div>
+      <div>
+        <label for="cmp">Current (&#8377;)</label>
+        <input type="number" id="cmp" value="282" min="0.01" step="0.05" inputmode="decimal" />
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Total Invested</div>
+        <div class="stat-val" id="stInvested">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Current Value</div>
+        <div class="stat-val" id="stCurrent">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Unrealized P&amp;L</div>
+        <div class="stat-val red" id="stLoss">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Rebound Needed</div>
+        <div class="stat-val amber" id="stRebound">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator Modes -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" id="tabTarget">By Target Price</button>
+      <button class="tab" id="tabBudget">By Budget / Qty</button>
+    </div>
+
+    <!-- Mode 1: Target Price -->
+    <div id="panelTarget">
+      <div class="grid-2" style="align-items:end;">
+        <div>
+          <label for="targetPrice">Target Break-Even Price (&#8377;)</label>
+          <input type="number" id="targetPrice" value="350" step="1" inputmode="decimal" />
+        </div>
+        <div style="text-align:right; padding-bottom:6px;">
+          <div class="stat-label">Rebound from CMP</div>
+          <div class="stat-val green" id="targetRebound">+24.1%</div>
+        </div>
+      </div>
+      <input type="range" id="targetSlider" min="285" max="650" value="350" step="1" />
+      <div class="range-row">
+        <span id="sliderMin">&#8377;285</span>
+        <span id="sliderMax">&#8377;650</span>
+      </div>
+      <div class="chips" id="targetChips"></div>
+    </div>
+
+    <!-- Mode 2: Budget / Qty -->
+    <div id="panelBudget" class="hidden">
+      <div class="chips" style="margin-top:0;">
+        <button class="chip active" id="subBudget">Fixed Budget (&#8377;)</button>
+        <button class="chip" id="subQty">Additional Shares</button>
+      </div>
+      <div id="budgetInputWrap">
+        <label for="budgetAmt">Additional Capital to Invest (&#8377;)</label>
+        <input type="number" id="budgetAmt" value="50000" min="0" step="1000" inputmode="numeric" />
+        <div class="chips" id="budgetChips">
+          <button class="chip" data-val="25000">&#8377;25K</button>
+          <button class="chip active" data-val="50000">&#8377;50K</button>
+          <button class="chip" data-val="100000">&#8377;1L</button>
+          <button class="chip" data-val="200000">&#8377;2L</button>
+          <button class="chip" data-val="500000">&#8377;5L</button>
+        </div>
+      </div>
+      <div id="qtyInputWrap" class="hidden">
+        <label for="addQtyInput">Additional Shares to Buy</label>
+        <input type="number" id="addQtyInput" value="200" min="1" step="10" inputmode="numeric" />
+      </div>
+    </div>
+
+    <!-- Charges Toggle -->
+    <div class="toggle-row">
+      <label class="toggle-left" style="margin:0;">
+        <input type="checkbox" id="includeCharges" />
+        <span>Include buy charges (%)</span>
+      </label>
+      <input type="number" id="chargePct" class="charge-input" value="0.15" min="0" max="5" step="0.05" inputmode="decimal" />
+    </div>
+
+    <!-- Result Box -->
+    <div id="resultBox"></div>
+  </div>
+
+  <!-- Diminishing Returns Chart -->
+  <div class="card">
+    <div class="card-title">Diminishing Returns Curve (Capital vs Target Avg)</div>
+    <div class="chart-wrap">
+      <svg id="curveSvg" viewBox="0 0 460 210" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+  </div>
+
+  <!-- Comparison Table -->
+  <div class="card">
+    <div class="card-title">Quick Target Scenarios</div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Target</th>
+            <th>Rebound</th>
+            <th>Buy Qty</th>
+            <th>Capital</th>
+            <th>New Qty</th>
+          </tr>
+        </thead>
+        <tbody id="scenarioBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULTS = { qty: 152, buyPrice: 654.15, cmp: 282, targetPrice: 350, budgetAmt: 50000, addQtyInput: 200, includeCharges: false, chargePct: 0.15 };
+
+const $ = id => document.getElementById(id);
+const fmtINR = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const fmtINRDec = n => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtNum = n => Math.round(n).toLocaleString('en-IN');
+
+let mode = 'target'; // 'target' | 'budget'
+let budgetSubMode = 'budget'; // 'budget' | 'qty'
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('stock_avg_state') || 'null');
+    if (saved) {
+      $('qty').value = saved.qty ?? DEFAULTS.qty;
+      $('buyPrice').value = saved.buyPrice ?? DEFAULTS.buyPrice;
+      $('cmp').value = saved.cmp ?? DEFAULTS.cmp;
+      $('targetPrice').value = saved.targetPrice ?? DEFAULTS.targetPrice;
+      $('budgetAmt').value = saved.budgetAmt ?? DEFAULTS.budgetAmt;
+      $('addQtyInput').value = saved.addQtyInput ?? DEFAULTS.addQtyInput;
+      $('includeCharges').checked = !!saved.includeCharges;
+      $('chargePct').value = saved.chargePct ?? DEFAULTS.chargePct;
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('stock_avg_state', JSON.stringify({
+      qty: +$('qty').value,
+      buyPrice: +$('buyPrice').value,
+      cmp: +$('cmp').value,
+      targetPrice: +$('targetPrice').value,
+      budgetAmt: +$('budgetAmt').value,
+      addQtyInput: +$('addQtyInput').value,
+      includeCharges: $('includeCharges').checked,
+      chargePct: +$('chargePct').value
+    }));
+  } catch (e) {}
+}
+
+function getEffectiveBuyPrice(cmp) {
+  if (!$('includeCharges').checked) return cmp;
+  const pct = Math.max(0, parseFloat($('chargePct').value) || 0);
+  return cmp * (1 + pct / 100);
+}
+
+function updateSliderBounds(buyPrice, cmp) {
+  const minT = Math.ceil(cmp + Math.max(1, (buyPrice - cmp) * 0.02));
+  const maxT = Math.max(minT + 1, Math.floor(buyPrice - 1));
+  $('targetSlider').min = minT;
+  $('targetSlider').max = maxT;
+  $('sliderMin').textContent = '₹' + minT;
+  $('sliderMax').textContent = '₹' + maxT;
+  let curT = parseFloat($('targetPrice').value);
+  if (isNaN(curT) || curT <= cmp || curT >= buyPrice) {
+    curT = Math.round(cmp + (buyPrice - cmp) * 0.25);
+    $('targetPrice').value = curT;
+  }
+  $('targetSlider').value = Math.min(maxT, Math.max(minT, curT));
+
+  // Build quick target chips dynamically
+  const chipsEl = $('targetChips');
+  chipsEl.innerHTML = '';
+  const presets = (buyPrice === 654.15 && cmp === 282)
+    ? [300, 325, 350, 400, 450, 500]
+    : [0.1, 0.2, 0.35, 0.5, 0.65].map(f => Math.round(cmp + (buyPrice - cmp) * f));
+
+  presets.forEach(p => {
+    if (p <= cmp || p >= buyPrice) return;
+    const btn = document.createElement('button');
+    btn.className = 'chip' + (Math.abs(p - curT) < 0.5 ? ' active' : '');
+    btn.textContent = '₹' + p;
+    btn.onclick = () => {
+      $('targetPrice').value = p;
+      $('targetSlider').value = p;
+      recalc();
+    };
+    chipsEl.appendChild(btn);
+  });
+}
+
+function drawChart(qty, buyPrice, cmp, activeTarget, effCmp) {
+  const svg = $('curveSvg');
+  if (buyPrice <= effCmp || qty <= 0) {
+    svg.innerHTML = '<text x="230" y="105" text-anchor="middle" fill="#94a3b8" font-size="13">Averaging down applies when CMP &lt; Avg Buy Price</text>';
+    return;
+  }
+  const W = 460, H = 210, padL = 56, padR = 18, padT = 16, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  const points = [];
+  const minT = effCmp + Math.max(3, (buyPrice - effCmp) * 0.04);
+  const maxT = buyPrice * 0.96;
+  const steps = 40;
+  for (let i = 0; i <= steps; i++) {
+    const t = minT + (maxT - minT) * (i / steps);
+    const addQty = Math.ceil((qty * (buyPrice - t)) / (t - effCmp));
+    const cap = addQty * effCmp;
+    points.push({ t, cap });
+  }
+  const maxCap = Math.max(...points.map(p => p.cap), 1);
+
+  const xScale = t => padL + ((t - minT) / (maxT - minT)) * plotW;
+  const yScale = c => padT + plotH - (Math.min(c, maxCap) / maxCap) * plotH;
+
+  let pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xScale(p.t).toFixed(1)} ${yScale(p.cap).toFixed(1)}`).join(' ');
+  let areaD = pathD + ` L ${xScale(points[points.length-1].t).toFixed(1)} ${padT + plotH} L ${xScale(points[0].t).toFixed(1)} ${padT + plotH} Z`;
+
+  // Grid lines
+  let grid = '';
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + (plotH * i / 3);
+    const val = maxCap * (1 - i / 3);
+    const lbl = val >= 100000 ? '₹' + (val / 100000).toFixed(1) + 'L' : '₹' + Math.round(val / 1000) + 'K';
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#334155" stroke-dasharray="3,3" stroke-width="1"/>`;
+    grid += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${lbl}</text>`;
+  }
+
+  for (let i = 0; i <= 4; i++) {
+    const t = minT + (maxT - minT) * (i / 4);
+    const x = xScale(t);
+    grid += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="10">₹${Math.round(t)}</text>`;
+  }
+
+  let marker = '';
+  if (activeTarget > effCmp && activeTarget < buyPrice && activeTarget >= minT && activeTarget <= maxT) {
+    const aQty = Math.ceil((qty * (buyPrice - activeTarget)) / (activeTarget - effCmp));
+    const aCap = aQty * effCmp;
+    const mx = xScale(activeTarget);
+    const my = yScale(aCap);
+    marker = `
+      <line x1="${mx}" y1="${padT}" x2="${mx}" y2="${padT + plotH}" stroke="#fbbf24" stroke-dasharray="3,3" stroke-width="1.2"/>
+      <circle cx="${mx}" cy="${my}" r="5" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
+    `;
+  }
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    ${grid}
+    <path d="${areaD}" fill="url(#grad)"/>
+    <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+    ${marker}
+    <text x="${padL + plotW/2}" y="${H - 1}" text-anchor="middle" fill="#64748b" font-size="9">Target Break-Even Price</text>
+  `;
+}
+
+function recalc() {
+  saveState();
+  const qty = parseFloat($('qty').value) || 0;
+  const buyPrice = parseFloat($('buyPrice').value) || 0;
+  const cmp = parseFloat($('cmp').value) || 0;
+  const effCmp = getEffectiveBuyPrice(cmp);
+
+  const totalInv = qty * buyPrice;
+  const curVal = qty * cmp;
+  const pnl = curVal - totalInv;
+  const pnlPct = totalInv > 0 ? (pnl / totalInv) * 100 : 0;
+  const reboundNoAvg = cmp > 0 && buyPrice > cmp ? ((buyPrice - cmp) / cmp) * 100 : 0;
+
+  $('stInvested').textContent = fmtINRDec(totalInv);
+  $('stCurrent').textContent = fmtINRDec(curVal);
+  $('stLoss').textContent = `${pnl >= 0 ? '+' : ''}${fmtINR(pnl)} (${pnlPct.toFixed(1)}%)`;
+  $('stLoss').className = 'stat-val ' + (pnl >= 0 ? 'green' : 'red');
+  $('stRebound').textContent = reboundNoAvg > 0 ? `+${reboundNoAvg.toFixed(1)}%` : 'In Profit';
+  $('stRebound').className = 'stat-val ' + (reboundNoAvg > 0 ? 'amber' : 'green');
+
+  const resEl = $('resultBox');
+  let activeTargetForChart = parseFloat($('targetPrice').value) || 0;
+
+  if (qty <= 0 || buyPrice <= 0 || cmp <= 0) {
+    resEl.innerHTML = '<div class="warn">Enter positive values for Quantity, Avg Price, and Current Price.</div>';
+    return;
+  }
+
+  if (buyPrice <= effCmp) {
+    resEl.innerHTML = '<div class="warn">Your Current Price (with charges) is already at or above your Average Buy Price — no averaging down needed!</div>';
+    drawChart(qty, buyPrice, cmp, 0, effCmp);
+    $('scenarioBody').innerHTML = '';
+    return;
+  }
+
+  if (mode === 'target') {
+    updateSliderBounds(buyPrice, cmp);
+    const target = parseFloat($('targetPrice').value) || 0;
+    activeTargetForChart = target;
+    const reb = ((target - cmp) / cmp) * 100;
+    $('targetRebound').textContent = (reb >= 0 ? '+' : '') + reb.toFixed(1) + '%';
+
+    if (target <= effCmp) {
+      resEl.innerHTML = `<div class="warn">Mathematically impossible to reach &#8377;${target} when effective buy price is &#8377;${effCmp.toFixed(2)}. Pick a target above &#8377;${effCmp.toFixed(2)}.</div>`;
+    } else if (target >= buyPrice) {
+      resEl.innerHTML = `<div class="warn">Target (&#8377;${target}) is already at or above your current average (&#8377;${buyPrice}). 0 additional shares needed.</div>`;
+    } else {
+      const exactAdd = (qty * (buyPrice - target)) / (target - effCmp);
+      const addQty = Math.ceil(exactAdd);
+      const addCap = addQty * effCmp;
+      const newTotalQty = qty + addQty;
+      const actualNewAvg = (totalInv + addCap) / newTotalQty;
+      const newReb = ((actualNewAvg - cmp) / cmp) * 100;
+
+      resEl.innerHTML = `
+        <div class="result-banner">
+          <div class="result-main">
+            <div>
+              <div class="stat-label">Buy Additional Shares</div>
+              <div class="result-big">${fmtNum(addQty)} shares</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stat-label">Capital Required</div>
+              <div class="result-big" style="color:var(--green);">${fmtINR(addCap)}</div>
+            </div>
+          </div>
+          <div class="stats" style="margin-top:10px;">
+            <div class="stat">
+              <div class="stat-label">New Total Qty</div>
+              <div class="stat-val">${fmtNum(newTotalQty)}</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">New Avg / Rebound</div>
+              <div class="stat-val accent">&#8377;${actualNewAvg.toFixed(2)} (+${newReb.toFixed(1)}%)</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  } else {
+    let addQty = 0;
+    let addCap = 0;
+    if (budgetSubMode === 'budget') {
+      const budget = Math.max(0, parseFloat($('budgetAmt').value) || 0);
+      addQty = Math.floor(budget / effCmp);
+      addCap = addQty * effCmp;
+    } else {
+      addQty = Math.max(0, Math.floor(parseFloat($('addQtyInput').value) || 0));
+      addCap = addQty * effCmp;
+    }
+    const newTotalQty = qty + addQty;
+    const newAvg = (totalInv + addCap) / newTotalQty;
+    const newReb = ((newAvg - cmp) / cmp) * 100;
+    const dropInAvg = buyPrice - newAvg;
+    activeTargetForChart = newAvg;
+
+    resEl.innerHTML = `
+      <div class="result-banner">
+        <div class="result-main">
+          <div>
+            <div class="stat-label">New Break-Even Price</div>
+            <div class="result-big">&#8377;${newAvg.toFixed(2)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stat-label">New Rebound Needed</div>
+            <div class="result-big" style="color:var(--green);">+${newReb.toFixed(1)}%</div>
+          </div>
+        </div>
+        <div class="stats" style="margin-top:10px;">
+          <div class="stat">
+            <div class="stat-label">Shares Added / Total</div>
+            <div class="stat-val">+${fmtNum(addQty)} (${fmtNum(newTotalQty)})</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Avg Reduced By</div>
+            <div class="stat-val green">-&#8377;${dropInAvg.toFixed(2)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  drawChart(qty, buyPrice, cmp, activeTargetForChart, effCmp);
+
+  // Comparison Table
+  const tbody = $('scenarioBody');
+  tbody.innerHTML = '';
+  const tableTargets = (buyPrice === 654.15 && cmp === 282)
+    ? [290, 300, 325, 350, 400, 450, 500]
+    : [0.05, 0.12, 0.22, 0.35, 0.5, 0.7].map(f => Math.round(cmp + (buyPrice - cmp) * f));
+
+  tableTargets.forEach(t => {
+    if (t <= effCmp || t >= buyPrice) return;
+    const aQty = Math.ceil((qty * (buyPrice - t)) / (t - effCmp));
+    const aCap = aQty * effCmp;
+    const reb = ((t - cmp) / cmp) * 100;
+    const tr = document.createElement('tr');
+    if (Math.abs(t - activeTargetForChart) < 1) tr.className = 'highlight';
+    tr.innerHTML = `
+      <td><strong>&#8377;${t}</strong></td>
+      <td class="green">+${reb.toFixed(1)}%</td>
+      <td>${fmtNum(aQty)}</td>
+      <td>${fmtINR(aCap)}</td>
+      <td>${fmtNum(qty + aQty)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Event bindings
+['qty', 'buyPrice', 'cmp', 'targetPrice', 'budgetAmt', 'addQtyInput', 'includeCharges', 'chargePct'].forEach(id => {
+  $(id).addEventListener('input', recalc);
+  $(id).addEventListener('change', recalc);
+});
+
+$('targetSlider').addEventListener('input', e => {
+  $('targetPrice').value = e.target.value;
+  recalc();
+});
+
+$('tabTarget').onclick = () => {
+  mode = 'target';
+  $('tabTarget').classList.add('active');
+  $('tabBudget').classList.remove('active');
+  $('panelTarget').classList.remove('hidden');
+  $('panelBudget').classList.add('hidden');
+  recalc();
+};
+
+$('tabBudget').onclick = () => {
+  mode = 'budget';
+  $('tabBudget').classList.add('active');
+  $('tabTarget').classList.remove('active');
+  $('panelBudget').classList.remove('hidden');
+  $('panelTarget').classList.add('hidden');
+  recalc();
+};
+
+$('subBudget').onclick = () => {
+  budgetSubMode = 'budget';
+  $('subBudget').classList.add('active');
+  $('subQty').classList.remove('active');
+  $('budgetInputWrap').classList.remove('hidden');
+  $('qtyInputWrap').classList.add('hidden');
+  recalc();
+};
+
+$('subQty').onclick = () => {
+  budgetSubMode = 'qty';
+  $('subQty').classList.add('active');
+  $('subBudget').classList.remove('active');
+  $('qtyInputWrap').classList.remove('hidden');
+  $('budgetInputWrap').classList.add('hidden');
+  recalc();
+};
+
+document.querySelectorAll('#budgetChips .chip').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#budgetChips .chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('budgetAmt').value = btn.dataset.val;
+    recalc();
+  };
+});
+
+$('resetBtn').onclick = () => {
+  localStorage.removeItem('stock_avg_state');
+  Object.keys(DEFAULTS).forEach(k => {
+    if (k === 'includeCharges') $(k).checked = DEFAULTS[k];
+    else $(k).value = DEFAULTS[k];
+  });
+  recalc();
+};
+
+loadState();
+recalc();
+</script>
+</body>
+</html>
